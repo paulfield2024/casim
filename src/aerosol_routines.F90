@@ -736,7 +736,7 @@ contains
     alpha=g*(Lv/(mp_eps*cp*T)-1)/(T*Rd)
     es=(100.0*6.1121)*exp((18.678-Tc/(234.5))*Tc/(257.14+Tc))
     gamma_var=mp_eps*p/es+Lv**2/(Rv*T**2*cp)
-    !Dv = (0.211*((T/273.15)**(1.94))*((100000.)/(p))) / 1.e4
+    Dv = (0.211*((T/273.15)**(1.94))*((100000.)/(p))) / 1.e4
     bigG=1.0/(rhow*(Rv*T/(es*Dv)+Lv*(Lv/(Rv*T)-1)/(ka*T)))
     zeta=(2.0/3.0)*Ak*(w*alpha/BigG)**0.5
     rsmax2=0.0

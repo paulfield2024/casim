@@ -325,7 +325,7 @@ module mphys_switches
   logical, target :: l_pgmlt   = .true.  ! graupel melting
   logical, target :: l_phomr   = .true.  ! homogeneous freezing of rain
   logical, target :: l_phomc   = .true.  ! homogeneous freezing of cloud droplets
-  logical, target :: l_phoma   = .true.  ! homogeneous freezing of soluble aerosol (Karcher & Lohmann 2002)
+  logical, target :: l_phoma   = .false.  ! homogeneous freezing of soluble aerosol (Karcher & Lohmann 2002)
   logical, target :: l_pssub   = .true.  ! sublimation of snow
   logical, target :: l_pgsub   = .true.  ! sublimation of graupel
   logical, target :: l_pisub   = .true.  ! sublimation of ice
