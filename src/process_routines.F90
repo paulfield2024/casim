@@ -51,6 +51,7 @@ module process_routines
   type(process_name) :: i_imlt  = process_name(0, 40, 'pimlt', on=.false.)
   type(process_name) :: i_iics  = process_name(0, 41, 'piics', on=.false.)
   type(process_name) :: i_idps  = process_name(0, 42, 'pidps', on=.false.)
+  type(process_name) :: i_homa  = process_name(0, 43, 'phoma', on=.false.)
   ! aerosol processes
   type(process_name)  :: i_aact  = process_name(0, 101, 'aact', on=.false.)
   type(process_name)  :: i_aaut  = process_name(0, 102, 'aaut', on=.false.)
@@ -81,6 +82,7 @@ module process_routines
   type(process_name)  :: i_dsacr  = process_name(0, 125, 'dsacr', on=.false.)
   type(process_name)  :: i_dgacr  = process_name(0, 126, 'dgacr', on=.false.)
   type(process_name)  :: i_draci  = process_name(0, 127, 'draci', on=.false.)
+  type(process_name)  :: i_dhoma  = process_name(0, 128, 'dhoma', on=.false.)
 
 contains
 

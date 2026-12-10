@@ -9,7 +9,7 @@ module micro_main
        i_sdep, i_saci, i_raci, i_sacr, i_gacw, i_gacr, i_gaci, i_gacs, i_gdep, i_psedg, i_sagg, &
        i_gshd, i_ihal, i_smlt, i_gmlt, i_psedi, i_homr, i_homc, i_imlt, i_isub, i_ssub, i_gsub, i_sbrk, i_dssub, &
        i_dgsub, i_dsedi, i_dseds, i_dsedg, i_dimlt, i_dsmlt, i_dgmlt, i_diacw, i_dsacw, i_dgacw, i_dsacr, &
-       i_dgacr, i_draci, i_dhomr, i_dhomc, i_idps, i_iics
+       i_dgacr, i_draci, i_dhomr, i_dhomc, i_idps, i_iics, i_homa, i_dhoma
   use sum_process, only: sum_procs, sum_aprocs, tend_temp, aerosol_tend_temp
   use aerosol_routines, only: examine_aerosol, aerosol_phys, aerosol_chem, aerosol_active, allocate_aerosol, &
        deallocate_aerosol
@@ -43,7 +43,7 @@ module micro_main
   use graupel_wetgrowth, only: wetgrowth
   use graupel_embryo, only: graupel_embryos
   use ice_melting, only: melting
-  use homogeneous, only: ihom_rain, ihom_droplets
+  use homogeneous, only: ihom_rain, ihom_droplets, ihom_aerosol
   use adjust_deposition, only: adjust_dep
   use mphys_constants, only: fixed_aerosol_sigma, fixed_aerosol_density
 !AJM  removing line below causes model to fail
@@ -1426,6 +1426,12 @@ contains
                   l_Tcold(:,ixy_inner), qfields(:,:,ixy_inner), aeroact,       &
                   dustliq, procs(:,:,ixy_inner), aerosol_procs(:,:,ixy_inner))
              endif
+
+             if (pswitch%l_phoma) then
+                call ihom_aerosol(ixy_inner, step_length, nz,                  &
+                  l_Tcold(:,ixy_inner), qfields(:,:,ixy_inner), aerophys,      &
+                  aerochem, procs(:,:,ixy_inner), aerosol_procs(:,:,ixy_inner))
+             endif
           
           !------------------------------------------------------
           ! Droplet shattering
@@ -1584,7 +1590,7 @@ contains
 
             call sum_procs(ixy_inner, step_length, nz, procs(:,:,ixy_inner),   &
                  tend(:,:,ixy_inner),                                          &
-                 (/i_inuc, i_imlt, i_smlt, i_gmlt, i_homr, i_homc/),           &
+                 (/i_inuc, i_imlt, i_smlt, i_gmlt, i_homr, i_homc, i_homa/),   &
                  l_thermalexchange=.true., qfields=qfields(:,:,ixy_inner),     &
                  l_passive=l_passive)
          end if
@@ -1597,7 +1603,7 @@ contains
                   aerofields(:,:,ixy_inner), aerosol_procs(:,:,ixy_inner),     &
                   (/i_aaut, i_aacw, i_aevp, i_arevp, i_dnuc, i_dsub, i_dssub,  &
                   i_dgsub, i_dimlt, i_dsmlt, i_dgmlt, i_diacw, i_dsacw,        &
-                  i_dgacw, i_dsacr, i_dgacr, i_draci, i_dhomr, i_dhomc /) )
+                  i_dgacw, i_dsacr, i_dgacr, i_draci, i_dhomr, i_dhomc, i_dhoma /) )
 
             call sum_aprocs(step_length, nz, aerosol_procs(:,:,ixy_inner),     &
                  aerosol_tend(:,:,ixy_inner),                                  &
@@ -1608,7 +1614,7 @@ contains
                     aerosol_tend(:,:,ixy_inner),                               &
                     (/i_dnuc, i_dsub, i_dssub, i_dgsub, i_dimlt, i_dsmlt,      &
                     i_dgmlt, i_diacw, i_dsacw, i_dgacw, i_dsacr, i_dgacr,      &
-                    i_draci, i_dhomr, i_dhomc /) )
+                    i_draci, i_dhomr, i_dhomc, i_dhoma /) )
             end if
 
             call update_q(aerofields_mod(:,:,ixy_inner),                       &

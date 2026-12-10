@@ -16,7 +16,7 @@ module mphys_switches
        i_sdep, i_saci, i_raci, i_sacr, i_gacw, i_gacr, i_gaci, i_gacs, i_gdep, i_psedg, i_iagg, i_sagg, i_gagg, &
        i_gshd, i_ihal, i_smlt, i_gmlt, i_psedi, i_homr, i_homc, i_imlt, i_isub, i_ssub, i_gsub, i_sbrk, i_dssub, &
        i_dgsub, i_dsedi, i_dseds, i_dsedg, i_dimlt, i_dsmlt, i_dgmlt, i_diacw, i_dsacw, i_dgacw, i_dsacr, &
-       i_dgacr, i_draci, i_dhomc, i_dhomr, i_iics, i_idps, process_name
+       i_dgacr, i_draci, i_dhomc, i_dhomr, i_iics, i_idps, i_homa, i_dhoma, process_name
 
   implicit none
 
@@ -325,6 +325,7 @@ module mphys_switches
   logical, target :: l_pgmlt   = .true.  ! graupel melting
   logical, target :: l_phomr   = .true.  ! homogeneous freezing of rain
   logical, target :: l_phomc   = .true.  ! homogeneous freezing of cloud droplets
+  logical, target :: l_phoma   = .true.  ! homogeneous freezing of soluble aerosol (Karcher & Lohmann 2002)
   logical, target :: l_pssub   = .true.  ! sublimation of snow
   logical, target :: l_pgsub   = .true.  ! sublimation of graupel
   logical, target :: l_pisub   = .true.  ! sublimation of ice
@@ -373,6 +374,7 @@ module mphys_switches
      logical, pointer :: l_pgmlt ! graupel melting
      logical, pointer :: l_phomr ! homogeneous freezing of rain
      logical, pointer :: l_phomc ! homogeneous freezing of cloud droplets
+     logical, pointer :: l_phoma ! homogeneous freezing of soluble aerosol
      logical, pointer :: l_pssub ! sublimation of snow
      logical, pointer :: l_pgsub ! sublimation of graupel
      logical, pointer :: l_pisub ! sublimation of ice
@@ -434,6 +436,7 @@ module mphys_switches
   logical, target :: l_dgsub = .true.  ! sublimation of graupel
   logical, target :: l_dhomc = .true.  ! homogeneous freezing of cloud
   logical, target :: l_dhomr = .true.  ! homogeneous freezing of rain
+  logical, target :: l_dhoma = .true.  ! homogeneous freezing of soluble aerosol
   logical, target :: l_dimlt = .true.  ! melting of ice
   logical, target :: l_dsmlt = .true.  ! melting of snow
   logical, target :: l_dgmlt = .true.  ! melting of graupel
@@ -467,6 +470,7 @@ module mphys_switches
     logical, pointer :: l_dgsub   ! sublimation of graupel
     logical, pointer :: l_dhomc   ! homogeneous freezing of cloud
     logical, pointer :: l_dhomr   ! homogeneous freezing of rain
+    logical, pointer :: l_dhoma   ! homogeneous freezing of soluble aerosol
     logical, pointer :: l_dimlt   ! melting of ice
     logical, pointer :: l_dsmlt   ! melting of snow
     logical, pointer :: l_dgmlt   ! melting of graupel
@@ -979,6 +983,7 @@ contains
         call allocp(i_imlt, iproc, idgproc, 'pimlt')
         call allocp(i_iics, iproc, idgproc, 'piics')
         call allocp(i_idps, iproc, idgproc, 'pidps')
+        call allocp(i_homa, iproc, idgproc, 'phoma')
       end if
       hydro_complexity%nprocesses=iproc
 
@@ -1016,6 +1021,7 @@ contains
         if (l_dsacr) call allocp(i_dsacr, iproc, idgproc, 'dsacr', l_onoff=l_on)
         if (l_dgacr) call allocp(i_dgacr, iproc, idgproc, 'dgacr', l_onoff=l_on)
         if (l_draci) call allocp(i_draci, iproc, idgproc, 'draci', l_onoff=l_on)
+        if (l_dhoma) call allocp(i_dhoma, iproc, idgproc, 'dhoma', l_onoff=l_on)
       end if
       aero_complexity%nprocesses = iproc
 
@@ -1266,6 +1272,7 @@ contains
     pswitch%l_pgmlt=>l_pgmlt ! graupel melting
     pswitch%l_phomr=>l_phomr ! homogeneous freezing of rain
     pswitch%l_phomc=>l_phomc ! homogeneous freezing of cloud droplets
+    pswitch%l_phoma=>l_phoma ! homogeneous freezing of soluble aerosol
     pswitch%l_pssub=>l_pssub ! sublimation of snow
     pswitch%l_pgsub=>l_pgsub ! sublimation of graupel
     pswitch%l_pisub=>l_pisub ! sublimation of ice
@@ -1294,6 +1301,7 @@ contains
     aswitch%l_dgsub=>l_dgsub   ! sublimation of graupel
     aswitch%l_dhomc=>l_dhomc   ! homogeneous freezing of cloud
     aswitch%l_dhomr=>l_dhomr   ! homogeneous freezing of rain
+    aswitch%l_dhoma=>l_dhoma   ! homogeneous freezing of soluble aerosol
     aswitch%l_dimlt=>l_dimlt   ! melting of ice
     aswitch%l_dsmlt=>l_dsmlt   ! melting of snow
     aswitch%l_dgmlt=>l_dgmlt   ! melting of graupel
@@ -1317,6 +1325,7 @@ contains
       pswitch%l_psaut=.false.
       pswitch%l_pihal=.false.
       pswitch%l_phomr=.false.
+      pswitch%l_phoma=.false.
       pswitch%l_pinuc=.false.
       pswitch%l_pidep=.false.
       pswitch%l_psdep=.false.
