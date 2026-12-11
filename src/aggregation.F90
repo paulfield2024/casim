@@ -74,7 +74,7 @@ contains
                  Dr=(.75/pi)*(rain_mass/rain_number/rhow)**(1.0/d_r)
                  if ( Dr < 600.0e-6) then
                     ! Modified from original
-                    Eff=.5
+                    Eff=.25
                  else
                     Eff=0.0
                  end if
