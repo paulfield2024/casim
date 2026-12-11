@@ -12,9 +12,10 @@ module passive_fields
   real(wp), allocatable :: rho(:,:), pressure(:,:), z(:), exner(:,:), rexner(:,:)
   real(wp), allocatable :: dz(:,:)
   real(wp), allocatable :: qws(:,:), qws0(:,:), TdegC(:,:), TdegK(:,:), w(:,:), tke(:)
+  real(wp), allocatable :: DvT(:,:)   ! vapour diffusivity (m2/s), Pruppacher & Klett (1997)
 
 !$OMP THREADPRIVATE(rho, pressure, z, exner, rexner, dz, &
-!$OMP               qws, qws0, TdegC, TdegK, w, tke)
+!$OMP               qws, qws0, TdegC, TdegK, w, tke, DvT)
 
   real(wp), allocatable :: rhcrit_1d(:)
 !$OMP THREADPRIVATE(rhcrit_1d)
@@ -32,7 +33,7 @@ module passive_fields
 
   public set_passive_fields, rho, pressure, initialise_passive_fields, z, qws, &
        exner, rexner, dz, qws0, &
-       TdegC, TdegK, w, tke, rhcrit_1d, rdz_on_rho, min_dz
+       TdegC, TdegK, w, tke, rhcrit_1d, rdz_on_rho, min_dz, DvT
 contains
 
   subroutine initialise_passive_fields(kl_arg, ku_arg)
@@ -71,6 +72,7 @@ contains
     allocate(qws0(nz, nxy_inner))
     allocate(TdegK(nz, nxy_inner))
     allocate(TdegC(nz, nxy_inner))
+    allocate(DvT(nz, nxy_inner))
     allocate(min_dz(nxy_inner))
 
     IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
@@ -129,6 +131,8 @@ contains
         !  do k=1,nz
         TdegK(k, ixy_inner)=qfields(k,i_th,ixy_inner)*exner(k, ixy_inner)
         TdegC(k, ixy_inner)=TdegK(k, ixy_inner)-273.15
+        DvT(k, ixy_inner)=0.211e-4_wp*(TdegK(k, ixy_inner)/273.15_wp)**1.94_wp &
+                          *(101325.0_wp/pressure(k, ixy_inner))
         qws(k, ixy_inner)=qsaturation(TdegK(k, ixy_inner), pressure(k, ixy_inner)/100.0)
         qws0(k, ixy_inner)=qsaturation(273.15_wp, pressure(k, ixy_inner)/100.0)
       end do ! k

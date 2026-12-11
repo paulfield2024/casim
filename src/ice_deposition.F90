@@ -1,6 +1,6 @@
 module ice_deposition
   use variable_precision, only: wp, iwp
-  use passive_fields, only: rho, pressure, exner, TdegK
+  use passive_fields, only: rho, pressure, exner, TdegK, DvT
   use mphys_switches, only: i_qv, i_th   &
        , i_am6, i_an2  &
        , i_am7, i_an6                   &
@@ -13,7 +13,7 @@ module ice_deposition
        , i_isub, i_ssub, i_gsub, i_iacw, i_raci, i_sacw, i_sacr  &
        , i_gacw, i_gacr
   use mphys_parameters, only: hydro_params, rain_params, cloud_params
-  use mphys_constants, only: Ls, Lf, ka, Dv, Rv
+  use mphys_constants, only: Ls, Lf, ka, Rv
   use qsat_funs, only: qisaturation
   use thresholds, only: thresh_small
   use aerosol_routines, only: aerosol_active
@@ -167,7 +167,7 @@ contains
             call ventilation_1M_2M(ixy_inner, k, V_x, n0, lam, mu, params)
           endif
              
-          AB=1.0/(Ls*Ls/(Rv*ka*TdegK(k,ixy_inner)*TdegK(k,ixy_inner))*rho(k,ixy_inner)+1.0/(Dv*qis(k)))
+          AB=1.0/(Ls*Ls/(Rv*ka*TdegK(k,ixy_inner)*TdegK(k,ixy_inner))*rho(k,ixy_inner)+1.0/(DvT(k,ixy_inner)*qis(k)))
           dmass=(qv/qis(k)-1.0)*V_x*AB *cf ! grid mean
              
           ! Include latent heat effects of collection of rain and cloud

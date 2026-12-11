@@ -39,7 +39,7 @@ module activation
 
 contains
 
-  subroutine activate(dt, cloud_mass, cloud_number, w, rho, dnumber, dmac, T, p,  &
+  subroutine activate(dt, cloud_mass, cloud_number, w, rho, dnumber, dmac, T, p, Dv_in, &
        cfliq,cfliq_old, aerophys, aerochem, aeroact, dustphys, dustchem,   &
        dustliq, dnccn_all, dmac_all, dnumber_d, dmass_d, dnccnd_all,dmad_all,  &
        smax,ait_cdnc,accum_cdnc, tot_cdnc,activated_arg,activated_cloud)
@@ -56,6 +56,7 @@ contains
     real(wp), intent(in) :: dt
     real(wp), intent(in) :: cloud_mass, cloud_number, w, rho, T, p, &
          cfliq, cfliq_old
+    real(wp), intent(in) :: Dv_in ! T,p-dependent vapour diffusivity (m2/s)
     real(wp), intent(out) ::  dnumber, dmac
     type(aerosol_phys), intent(in) :: aerophys
     type(aerosol_chem), intent(in) :: aerochem
@@ -164,7 +165,7 @@ contains
     if (int(dv_flag)==1)then
        Dv_here=Dv
     else if(dv_flag <= 0)then
-       Dv_here=Dv_mean(T,1.0_wp)
+       Dv_here=Dv_mean(T,Dv_in,1.0_wp)
     else
       Dv_here=dv_flag
     end if
@@ -256,7 +257,7 @@ contains
          ! Unified Model and evaluation with CLARIFY measurements",
          ! Atmos. Chem. Phys., 20, 10997-11024,
          ! https://doi.org/10.5194/acp-20-10997-2020, 2020
-        call AbdulRazzakGhan2000(w, p, T, aerophys, aerochem, dnccn_all, Smax_act, aeroact, &
+        call AbdulRazzakGhan2000(w, p, T, Dv_in, aerophys, aerochem, dnccn_all, Smax_act, aeroact, &
                nccn_active, l_useactive)
 
         activated_arg = sum(dnccn_all(:))
@@ -325,12 +326,12 @@ contains
       ! assuming small amount of soluble material on it)
       if (w > w_small .and. (sum(aerophys%N(:))+sum(dustphys%N(:))) > ccn_tidy) then
         if (l_warm) then
-          call AbdulRazzakGhan2000(w, p, T, aerophys, aerochem, dnccn_all, Smax, aeroact, &
+          call AbdulRazzakGhan2000(w, p, T, Dv_in, aerophys, aerochem, dnccn_all, Smax, aeroact, &
              nccn_active, l_useactive)
           active=sum(dnccn_all(:))
         end if
         if (.not. l_warm) then
-           call AbdulRazzakGhan2000_dust(w, p, T, aerophys, aerochem, dnccn_all, Smax, aeroact, &
+           call AbdulRazzakGhan2000_dust(w, p, T, Dv_in, aerophys, aerochem, dnccn_all, Smax, aeroact, &
                 nccn_active, nccn_dactive, dustphys, dustchem, dustliq, dnccnd_all, l_useactive)
            active   = sum(dnccn_all(:))
            dactive  = dnccnd_all(aero_index%i_coarse_dust) !SUM(dnccnd_all(:)) i_accum_dust currently not used!
@@ -363,10 +364,10 @@ contains
         if (tau > kwdqsdz .or. activate_in_cloud==1) then
           select case (solve_select)
             case (solve_household)
-              call solve_nccn_household( order, niter, smax0, w, T, p, alpha_c, &
+              call solve_nccn_household( order, niter, smax0, w, T, p, Dv_in, alpha_c, &
                                          ent_fraction, smax, active, nccni     )
             case (solve_brent)
-              call solve_nccn_brent(w, T, p, alpha_c, ent_fraction,      &
+              call solve_nccn_brent(w, T, p, Dv_in, alpha_c, ent_fraction,    &
                                   smax, active, nccni)
           end select
         else

@@ -1,13 +1,13 @@
 module evaporation
   use variable_precision, only: wp
-  use passive_fields, only: rho, qws, TdegK
+  use passive_fields, only: rho, qws, TdegK, DvT
 ! use mphys_switches, only: i_m3r, l_3mr
   use mphys_switches, only: i_qr, i_nr, i_qv, i_ql, l_2mr, i_am2, &
        i_an2, i_am3, i_an3, i_am4, i_am5, l_process, aero_index, &
        l_separate_rain, i_am6, i_an6, i_am9, l_warm, i_an11, i_an12, l_passivenumbers, &
        l_passivenumbers_ice, l_inhom_revp, l_gamma_online, &
        l_bypass_which_mode, iopt_which_mode
-  use mphys_constants, only: Lv,ka, Dv, Rv
+  use mphys_constants, only: Lv,ka, Rv
   use mphys_parameters, only: c_r, rain_params
   use process_routines, only: process_rate, i_prevp, i_arevp
   use thresholds, only: qr_small, ss_small, qr_tidy, ql_tidy
@@ -107,7 +107,7 @@ contains
                 call ventilation_1M_2M(ixy_inner, k, V_r, n0, lam, mu, rain_params)
              endif
 
-             AB=1.0/(Lv**2/(Rv*ka)*rho(k,ixy_inner)*TdegK(k,ixy_inner)**(-2)+1.0/(Dv*qws(k,ixy_inner)))
+             AB=1.0/(Lv**2/(Rv*ka)*rho(k,ixy_inner)*TdegK(k,ixy_inner)**(-2)+1.0/(DvT(k,ixy_inner)*qws(k,ixy_inner)))
              dmass=(1.0-qv/qws(k,ixy_inner))*V_r*AB  *cf !grid mean
              
              dmass=MIN(dmass,rain_mass/dt)

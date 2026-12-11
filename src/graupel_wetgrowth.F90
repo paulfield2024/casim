@@ -2,12 +2,12 @@ module graupel_wetgrowth
   use variable_precision, only: wp
   use process_routines, only: process_rate, process_name,   &
        i_gshd, i_gacw, i_gacr, i_gaci, i_gacs
-  use passive_fields, only: TdegC,  qws0, rho
+  use passive_fields, only: TdegC,  qws0, rho, DvT
 
   use mphys_parameters, only: ice_params, snow_params, graupel_params,   &
        rain_params, T_hom_freeze, DR_melt
   use mphys_switches, only: i_qv, l_kfsm, l_gamma_online, l_prf_cfrac, i_cfg
-  use mphys_constants, only: Lv, Lf, Ka, Cwater, Cice, Dv
+  use mphys_constants, only: Lv, Lf, Ka, Cwater, Cice
   use thresholds, only: thresh_small, cfliq_small
 
   use ventfac, only: ventilation_3M, ventilation_1M_2M
@@ -126,7 +126,7 @@ contains
                    call ventilation_1M_2M(ixy_inner, k, V_x, n0, lam, mu, graupel_params)
                 endif
 
-                pgwet=(910.0/graupel_params%density)**0.625*(Lv*Dv*(qws0(k,ixy_inner)-qv)- &
+                pgwet=(910.0/graupel_params%density)**0.625*(Lv*DvT(k,ixy_inner)*(qws0(k,ixy_inner)-qv)- &
                      Ka*TdegC(k,ixy_inner)/rho(k,ixy_inner))/(Lf+Cwater*TdegC(k,ixy_inner))*V_x *cf_graupel ! grid mean
                 pgwet=pgwet+(pgaci+pgacs)*(1.0-Cice*TdegC(k,ixy_inner)/(Lf+Cwater*TdegC(k,ixy_inner)))
 

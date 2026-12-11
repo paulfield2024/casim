@@ -2,7 +2,7 @@ module aerosol_routines
   use mphys_die, only: throw_mphys_error, warn, std_msg
   use type_aerosol, only: aerosol_phys, aerosol_chem, aerosol_active
   use variable_precision, only: wp
-  use mphys_constants, only: Mw, zetasa, Ru, rhow, g, Lv, mp_eps, cp, Rd, Rv, ka, Dv, pi
+  use mphys_constants, only: Mw, zetasa, Ru, rhow, g, Lv, mp_eps, cp, Rd, Rv, ka, pi
   use special, only: casim_erfc, erfinv
   use mphys_switches, only: i_am4, i_nl, i_nr, &
        i_am5, i_am7, i_am8, i_am9, i_an11, i_an12, i_ni, i_ns, i_ng, i_ql, &
@@ -678,7 +678,7 @@ contains
 
   ! Note: despite appearences this is only coded up
   ! for a single mode so far...
-  subroutine AbdulRazzakGhan2000(w, p, T, phys, chem, nccn, Smax, active_phys, nccn_active, l_useactive )
+  subroutine AbdulRazzakGhan2000(w, p, T, Dv_in, phys, chem, nccn, Smax, active_phys, nccn_active, l_useactive )
 
     USE yomhook, ONLY: lhook, dr_hook
     USE parkind1, ONLY: jprb, jpim
@@ -690,6 +690,7 @@ contains
     real(wp), intent(in) :: w ! vertical velocity (ms-1)
     real(wp), intent(in) :: p ! pressure (Pa)
     real(wp), intent(in) :: T ! temperature (K)
+    real(wp), intent(in) :: Dv_in ! vapour diffusivity (m2/s)
     type(aerosol_phys), intent(in) :: phys
     type(aerosol_chem), intent(in) :: chem
     type(aerosol_active), intent(in), optional :: active_phys
@@ -736,8 +737,7 @@ contains
     alpha=g*(Lv/(mp_eps*cp*T)-1)/(T*Rd)
     es=(100.0*6.1121)*exp((18.678-Tc/(234.5))*Tc/(257.14+Tc))
     gamma_var=mp_eps*p/es+Lv**2/(Rv*T**2*cp)
-    Dv = (0.211*((T/273.15)**(1.94))*((100000.)/(p))) / 1.e4
-    bigG=1.0/(rhow*(Rv*T/(es*Dv)+Lv*(Lv/(Rv*T)-1)/(ka*T)))
+    bigG=1.0/(rhow*(Rv*T/(es*Dv_in)+Lv*(Lv/(Rv*T)-1)/(ka*T)))
     zeta=(2.0/3.0)*Ak*(w*alpha/BigG)**0.5
     rsmax2=0.0
 
@@ -813,7 +813,7 @@ contains
 
   end subroutine AbdulRazzakGhan2000
 
-  subroutine AbdulRazzakGhan2000_dust(w, p, T, phys, chem, nccn, Smax, active_phys, nccn_active, &
+  subroutine AbdulRazzakGhan2000_dust(w, p, T, Dv_in, phys, chem, nccn, Smax, active_phys, nccn_active, &
       nccn_dactive, dphys, dchem, active_dphys, dnccn, l_useactive )
 
     USE yomhook, ONLY: lhook, dr_hook
@@ -826,6 +826,7 @@ contains
     real(wp), intent(in) :: w ! vertical velocity (ms-1)
     real(wp), intent(in) :: p ! pressure (Pa)
     real(wp), intent(in) :: T ! temperature (K)
+    real(wp), intent(in) :: Dv_in ! vapour diffusivity (m2/s)
     type(aerosol_phys), intent(in) :: phys
     type(aerosol_chem), intent(in) :: chem
     type(aerosol_active), intent(in), optional :: active_phys
@@ -872,8 +873,7 @@ contains
     alpha=g*(Lv/(mp_eps*cp*T)-1)/(T*Rd)
     es=(100.0*6.1121)*exp((18.678-Tc/(234.5))*Tc/(257.14+Tc))
     gamma_var=mp_eps*p/es+Lv**2/(Rv*T**2*cp)
-    !Dv = (0.211*((T/273.15)**(1.94))*((100000.)/(p))) / 1.e4
-    bigG=1.0/(rhow*(Rv*T/(es*Dv)+Lv*(Lv/(Rv*T)-1)/(ka*T)))
+    bigG=1.0/(rhow*(Rv*T/(es*Dv_in)+Lv*(Lv/(Rv*T)-1)/(ka*T)))
     zeta=(2.0/3.0)*Ak*(w*alpha/BigG)**0.5
     rsmax2=0.0
 

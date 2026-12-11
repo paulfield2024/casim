@@ -37,7 +37,7 @@ module shipway_constants
 
 contains
 
-  real(wp) function Dv_mean(T, alpha_c)
+  real(wp) function Dv_mean(T, Dv0, alpha_c)
 
     USE yomhook, ONLY: lhook, dr_hook
     USE parkind1, ONLY: jprb, jpim
@@ -45,6 +45,7 @@ contains
     implicit none
 
     real(wp), intent(in):: T ! temperature (Kelvin)
+    real(wp), intent(in):: Dv0 ! gas-phase vapour diffusivity (m2/s)
     real(wp), intent(in):: alpha_c ! condensation coefficient
                                ! (Sassen & Dodd 1988 use 0.05)
 
@@ -67,8 +68,8 @@ contains
     Dp_low=min(0.207683*alpha_c**(-0.33048)*1e-6,Dp_big-1e-15)
     delDp=Dp_big-Dp_low
 
-    B=(2.*Dv/alpha_c)*sqrt(2*pi*Mw/(Ru*T))
-    Dv_mean=Dv*(delDp-B*log((Dp_big+B)/(Dp_low+B)))/delDp
+    B=(2.*Dv0/alpha_c)*sqrt(2*pi*Mw/(Ru*T))
+    Dv_mean=Dv0*(delDp-B*log((Dp_big+B)/(Dp_low+B)))/delDp
 
     IF (lhook) CALL dr_hook(ModuleName//':'//RoutineName,zhook_out,zhook_handle)
 

@@ -3,10 +3,10 @@ module ice_melting
   use process_routines, only: process_rate, process_name, i_imlt, i_smlt, i_gmlt, i_sacw, i_sacr, i_gacw, i_gacr, i_gshd, &
        i_dimlt, i_dsmlt, i_dgmlt
   use aerosol_routines, only: aerosol_phys, aerosol_chem, aerosol_active
-  use passive_fields, only: TdegC, qws0, rho
+  use passive_fields, only: TdegC, qws0, rho, DvT
   use mphys_parameters, only: ice_params, snow_params, graupel_params, rain_params, DR_melt, hydro_params, ZERO_REAL_WP
   use mphys_switches, only: i_qv, i_am4, i_am7, i_am8, i_am9, l_process, l_gamma_online
-  use mphys_constants, only: Lv, Lf, Ka, Cwater, Cice, cp, Dv
+  use mphys_constants, only: Lv, Lf, Ka, Cwater, Cice, cp
   use thresholds, only: thresh_tidy
   use m3_incs, only: m3_inc_type2, m3_inc_type3, m3_inc_type4
   use ventfac, only: ventilation_1M_2M, ventilation_3M
@@ -159,7 +159,8 @@ contains
                    call ventilation_1M_2M(ixy_inner, k, V_x, n0, lam, mu, params)
                 endif
                 
-                dmass=(1.0/(rho(k,ixy_inner)*Lf))*(Ka*TdegC(k,ixy_inner) + Lv*Dv*rho(k,ixy_inner)*(qv - qws0(k,ixy_inner))) * V_x&
+                dmass=(1.0/(rho(k,ixy_inner)*Lf))*(Ka*TdegC(k,ixy_inner)                                      &
+                     + Lv*DvT(k,ixy_inner)*rho(k,ixy_inner)*(qv - qws0(k,ixy_inner))) * V_x&
                      + (Cwater*TdegC(k,ixy_inner)/Lf)*acc_correction
                 dmass=dmass*cf ! grid mean
 

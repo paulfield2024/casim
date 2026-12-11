@@ -1,9 +1,9 @@
 module ventfac
   use variable_precision, only: wp
-  use passive_fields, only: rho
+  use passive_fields, only: rho, DvT
   use special, only: pi, GammaFunc
   use mphys_parameters, only: hydro_params, vent_1, vent_2
-  use mphys_constants, only: visair, rho0, Dv
+  use mphys_constants, only: visair, rho0
 
 !prf
   use mphys_switches, only: l_kfsm
@@ -50,7 +50,7 @@ contains
     b_x=params%b_x
     f_x=params%f_x
 
-    Sc=visair/Dv
+    Sc=visair/DvT(k,ixy_inner)
 
     T1=vent_1*(mu+1.0)/lam
     T2=vent_2*Sc**(1.0/3.0)*(a_x*(rho0/rho(k,ixy_inner))**(0.5)*rho(k,ixy_inner)/visair)**(0.5)
@@ -101,7 +101,7 @@ contains
     b_x=params%b_x
     f_x=params%f_x
 
-    Sc=visair/Dv
+    Sc=visair/DvT(k,ixy_inner)
 
     T1=vent_1*(mu+1.0)/lam
     T2=vent_2*Sc**(1.0/3.0)*SQRT(a_x*SQRT(rho0*rho(k,ixy_inner))/visair)

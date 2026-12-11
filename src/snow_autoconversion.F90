@@ -1,13 +1,13 @@
 module snow_autoconversion
   use variable_precision, only: wp
-  use passive_fields, only: rho, exner, TdegK, pressure
+  use passive_fields, only: rho, exner, TdegK, pressure, DvT
   use mphys_switches, only:  &
        i_qi, i_qs, i_ni, i_ns, &
        i_qv, i_th, &
        l_harrington
 ! use mphys_switches, only:  i_m3s
   use mphys_constants, only: fixed_ice_number,   &
-       Lv,ka, Dv, Rv
+       Lv,ka, Rv
 ! use mphys_parameters, only: mu_saut
   use mphys_parameters, only: snow_params, ice_params,   &
        DImax, tau_saut, DI2S
@@ -94,9 +94,9 @@ contains
             if (l_harrington) then
               !< AB This is used elsewhere, so we should do it more efficiently.
               AB=1.0/(Lv*Lv/(Rv*ka*TdegK(k,ixy_inner)*TdegK(k,ixy_inner))*   &
-                 rho(k,ixy_inner)+1.0/(Dv*qis))
+                 rho(k,ixy_inner)+1.0/(DvT(k,ixy_inner)*qis))
               dnumber=4.0/DImax/ice_params%density*(qv-qis)*                 &
-                      rho(k,ixy_inner)*ice_number*exp(-ice_lam*DImax)*Dv/AB
+                      rho(k,ixy_inner)*ice_number*exp(-ice_lam*DImax)*DvT(k,ixy_inner)/AB
               dnumber=min(dnumber,0.9*ice_number/dt)
               dmass=pi/6.0*ice_params%density*DImax**3*dnumber
               dmass=min(dmass, 0.7*ice_mass/dt)

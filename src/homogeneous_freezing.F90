@@ -1,6 +1,6 @@
 module homogeneous
   use variable_precision, only: wp
-  use passive_fields, only: rho, pressure, w, exner
+  use passive_fields, only: rho, pressure, w, exner, DvT
   use mphys_switches, only: i_qv, i_ql, i_qi, i_ni, i_th , hydro_complexity, i_am6, i_an2, l_2mi, l_2ms, l_2mg &
        , i_ns, i_ng, iopt_inuc, i_am7, i_an6, i_am9 , i_m3r, i_m3g, i_qr, i_qg, i_nr, i_ng, i_nl          &
        , isol, i_am4, i_am8, active_ice, l_process, l_prf_cfrac                                         &
@@ -8,7 +8,7 @@ module homogeneous
   use process_routines, only: process_rate, i_homr, i_homc, i_dhomc, i_dhomr, i_homa, i_dhoma
   use mphys_parameters, only: rain_params, graupel_params, cloud_params, ice_params, T_hom_freeze, &
        nucleated_ice_mass
-  use mphys_constants, only:  Ls, cp, Mw, g, Rd, Ru, Lv, Lf, Dv, Rv, rhow
+  use mphys_constants, only:  Ls, cp, Mw, g, Rd, Ru, Lv, Lf, Rv, rhow
   use qsat_funs, only: qsaturation, qisaturation
   use thresholds, only: thresh_small, thresh_tidy
   use aerosol_routines, only: aerosol_phys, aerosol_chem, aerosol_active, upperpartial_moment_logn
@@ -268,7 +268,7 @@ contains
                         (qsaturation(Tk,pressure(k,ixy_inner)/100.)+0.62198) !vap press over liq [Pa]
                    
                    bm=1.0/(qv)+Lv*Lf/(cp*Rv*Tk**2)
-                   Ai=1.0/(rhoi*Lf**2/(ka*Rv*Tk**2)+rhoi*Rv*Tk/(Ei*Dv))
+                   Ai=1.0/(rhoi*Lf**2/(ka*Rv*Tk**2)+rhoi*Rv*Tk/(Ei*DvT(k,ixy_inner)))
                    B0=4.0*pi*cap*rhoi*Ai/rho(k,ixy_inner)
                    Bis=bm*B0*(Ew/Ei-1.0)
                    aw=g/(Rd*Tk)*(Lv*Rd/(cp*Rv*Tk)-1.0)
@@ -363,7 +363,7 @@ contains
     integer :: k, im, j, nmodes
     logical :: l_found
     real(wp) :: Tk, Tc, wk, p, rhoa, qv, e, esi, esw, qis, Si, Scr
-    real(wp) :: m_h2o, vmol, nsat, a1, a2, a3, vth, Dvap, b1, b2, tau, lhs
+    real(wp) :: m_h2o, vmol, nsat, a1, a2, a3, vth, b1, b2, tau, lhs
     real(wp) :: aw, bk, rlo, rhi, dl, rb_lo, rb_hi, rc, rbin, cum, f, rs, sq2
     real(wp) :: ni_new, ni_old, dni, scale, dmass, ri_hat, delta, kap, dmac_tot
     real(wp), allocatable :: nvol(:), rwet(:), gf(:), lnsig(:), dN(:), nfrz(:), dn_kg(:), dmac(:)
@@ -422,9 +422,8 @@ contains
       a2 = 1.0_wp/nsat
       a3 = Ls*Ls*Mw*m_h2o/(cp*p*Tk*kl_Ma)
       vth = sqrt(8.0_wp*kl_kB*Tk/(pi*m_h2o))
-      Dvap = 0.211e-4_wp*(Tk/273.15_wp)**1.94_wp*(101325.0_wp/p)
       b1 = vmol*kl_alpha*vth*nsat*(Scr - 1.0_wp)/4.0_wp
-      b2 = kl_alpha*vth/(4.0_wp*Dvap)
+      b2 = kl_alpha*vth/(4.0_wp*DvT(k,ixy_inner))
 
       ! Freezing timescale (KL02b eq 4 with KL02a eq 5), dry adiabatic cooling
       tau = 1.0_wp/(kl_c*abs(4.37_wp - 0.03_wp*Tk)*g*wk/cp)

@@ -1,6 +1,6 @@
 module condensation
   use variable_precision, only: wp
-  use passive_fields, only: rho, pressure, w, exner
+  use passive_fields, only: rho, pressure, w, exner, DvT
   use mphys_switches, only: i_qv, i_ql, i_nl, i_th, i_qr, l_warm, &
        i_am4, i_am1, i_an1, i_am2, i_an2, i_am3, i_an3, i_am6, i_an6, i_am9, i_an11, i_an12,  &
        cloud_params, l_process, l_passivenumbers,l_passivenumbers_ice, aero_index, &
@@ -256,6 +256,7 @@ contains
 
             call activate(tau, cloud_mass, cloud_number, w_act,         &
                  rho(k,ixy_inner), dnumber, dmac, th*exner(k,ixy_inner), pressure(k,ixy_inner),       &
+                 DvT(k,ixy_inner),                                      &
                  cfrac, cfrac_old, aerophys(k), aerochem(k),            & 
                  aeroact(k), dustphys(k), dustchem(k), dustliq(k),      &
                  dnccn_all, dmac_all, dnumber_d, dmad,                  &
