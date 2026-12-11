@@ -33,8 +33,22 @@ module passive_fields
 
   public set_passive_fields, rho, pressure, initialise_passive_fields, z, qws, &
        exner, rexner, dz, qws0, &
-       TdegC, TdegK, w, tke, rhcrit_1d, rdz_on_rho, min_dz, DvT
+       TdegC, TdegK, w, tke, rhcrit_1d, rdz_on_rho, min_dz, DvT, &
+       vapour_diffusivity
 contains
+
+  !> Diffusivity of water vapour in air (m2/s), Pruppacher & Klett (1997)
+  pure elemental function vapour_diffusivity(T, p) result(dvap)
+
+    implicit none
+
+    real(wp), intent(in) :: T ! temperature (K)
+    real(wp), intent(in) :: p ! pressure (Pa)
+    real(wp) :: dvap
+
+    dvap = 0.211e-4_wp*(T/273.15_wp)**1.94_wp*(101325.0_wp/p)
+
+  end function vapour_diffusivity
 
   subroutine initialise_passive_fields(kl_arg, ku_arg)
 
@@ -131,8 +145,7 @@ contains
         !  do k=1,nz
         TdegK(k, ixy_inner)=qfields(k,i_th,ixy_inner)*exner(k, ixy_inner)
         TdegC(k, ixy_inner)=TdegK(k, ixy_inner)-273.15
-        DvT(k, ixy_inner)=0.211e-4_wp*(TdegK(k, ixy_inner)/273.15_wp)**1.94_wp &
-                          *(101325.0_wp/pressure(k, ixy_inner))
+        DvT(k, ixy_inner)=vapour_diffusivity(TdegK(k, ixy_inner), pressure(k, ixy_inner))
         qws(k, ixy_inner)=qsaturation(TdegK(k, ixy_inner), pressure(k, ixy_inner)/100.0)
         qws0(k, ixy_inner)=qsaturation(273.15_wp, pressure(k, ixy_inner)/100.0)
       end do ! k
